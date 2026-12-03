@@ -28,7 +28,9 @@ describe('sign-up, login and recovery', () => {
     const res = await app.session().post('/v1/auth/signup', company({ email: 'nope', mobile: '123', password: 'short' }));
     assert.equal(res.status, 422);
     assert.equal(res.body.error.code, 'validation_failed');
-    assert.deepEqual(Object.keys(res.body.error.fields).sort(), ['email', 'mobile', 'password']);
+    assert.deepEqual(res.body.error.fields, { email: 'email', mobile: 'too_short', password: 'too_short' });
+    const empty = await app.session().post('/v1/auth/signup', { mode: 'delivery_company' });
+    assert.equal(empty.body.error.fields.companyName, 'required');
 
     const badMobile = await app.session().post('/v1/auth/signup', company({ mobile: '0612345678' }));
     assert.equal(badMobile.body.error.fields.mobile, 'invalid_mobile');
