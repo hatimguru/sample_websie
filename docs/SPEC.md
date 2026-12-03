@@ -1,6 +1,6 @@
 # Logistics Management SaaS — Product Specification
 
-**Status:** Draft 2 for review · **Date:** 2026-12-03
+**Status:** Approved (draft 3) · **Date:** 2026-12-03
 **Working name:** *Masar* (placeholder — rename freely; it is used below only so the document reads naturally)
 
 This document describes the whole application: who uses it, every module, and every function inside each module. Nothing is implemented yet. Implementation starts only after this document is approved.
@@ -65,9 +65,9 @@ You asked me to decide the market and the phasing. These are the choices; everyt
 | **Customer** | Both delivery companies and merchants with their own fleet (your decision) | Handled with one data model and two operating modes — see section 3 |
 | **First market** | **Saudi Arabia**, built to extend to the rest of the GCC, then Jordan, Egypt and Iraq | Largest e-commerce and COD market in the region; clear local standards (National Address, VAT e-invoicing, Salla/Zid store platforms). Other GCC countries need little more than a currency and tax profile |
 | **Languages** | Arabic (default, right-to-left) and English | Operations staff and drivers are frequently non-Arabic speakers, so both are required from day one. Driver app also designed to accept Urdu/Hindi/Bengali later |
-| **What ships first** | **Phase 1 = delivery core + COD money trail + Salla and Zid store connections** for both operating modes | It is the smallest product a customer will pay for; store connections were moved into phase 1 at your request because first customers are online stores |
+| **What ships first** | **Phase 1 = delivery core + COD money trail**, with the delivery-company mode (Mode A) built and polished first | It is the smallest product a customer will pay for. Salla and Zid connections follow at the start of phase 2, because the partner accounts they need are not ready yet |
 | **Technology** | Stack in section 11, confirmed by you | |
-| **Pilot** | A pilot customer is available and will test phase 1 | Their real workflows take priority over assumptions in this document |
+| **Pilot** | A delivery company serving merchants (Mode A) will test phase 1 | Their real workflows take priority over assumptions in this document |
 | **Warehouse** | Phase 4 | It is effectively a second product; building it first would delay revenue by months |
 | **Billing model for Masar itself** | Monthly subscription with a per-shipment allowance and overage | Matches how tenants themselves earn |
 
@@ -274,7 +274,7 @@ Order management is the entry point. In phase 1 an order and a shipment are crea
 | ORD-06 | Edit and cancel | Merchant can edit freely before pickup; after pickup, edits (address, phone, COD amount) become **change requests** that staff approve. Cancel before pickup is free; after pickup it becomes a return | 1 |
 | ORD-07 | Pickup request | Merchant asks for a pickup: address, number of parcels, time window. Or selects confirmed shipments and "request pickup". Recurring daily pickups can be scheduled | 1 |
 | ORD-08 | Order list | Search by tracking number, reference, phone, name; filter by status, date, merchant, hub, zone, driver, service, COD/non-COD; saved filters; bulk actions (print, cancel, export, assign) | 1 |
-| ORD-09 | Order from store | Orders arrive automatically from connected stores (see `INT`). Rules decide whether they are auto-confirmed or wait for the merchant's click | 1 |
+| ORD-09 | Order from store | Orders arrive automatically from connected stores (see `INT`). Rules decide whether they are auto-confirmed or wait for the merchant's click | 2 |
 | ORD-10 | Order without shipment | Hold an order until stock is available or payment is confirmed; split into several shipments; merge several orders to one consignee | 3 |
 | ORD-11 | Customer directory | Consignees per merchant with order history, delivery success rate, refusal count, saved addresses. Flag or block consignees who repeatedly refuse | 2 |
 | ORD-12 | Exchange order | One task that delivers a new item and collects the old one | 2 |
@@ -480,8 +480,8 @@ For tenants that store goods for merchants (Mode A) or their own goods (Mode B).
 |---|---|---|---|
 | INT-01 | Public REST API | Create/cancel/track shipments, price and coverage check, labels, pickup requests, merchants, settlements. Key-based authentication per merchant or tenant, rate limits, sandbox environment, interactive documentation | 2 |
 | INT-02 | Webhooks | Tenants and merchants register URLs to receive status changes, COD collected, settlement paid. Signed payloads, automatic retries, delivery log | 2 |
-| INT-03 | Salla | Connect a Salla store: import paid/COD orders, push tracking number and status back | 1 (shipping rates at checkout: 3) |
-| INT-04 | Zid | Same for Zid | 1 |
+| INT-03 | Salla | Connect a Salla store: import paid/COD orders, push tracking number and status back | 2 (shipping rates at checkout: 3) |
+| INT-04 | Zid | Same for Zid | 2 |
 | INT-05 | Shopify | Same for Shopify (public app) | 3 |
 | INT-06 | WooCommerce | Plugin | 3 |
 | INT-07 | SMS providers | Pluggable: tenant enters its own provider credentials (local Saudi providers and Twilio) or buys message credit from Masar | 1 |
@@ -624,15 +624,17 @@ Confirmed on 2026-12-03.
 
 Each phase ends with something a customer can use. Durations assume a small dedicated team and are estimates, not commitments.
 
-### Phase 1 — Delivery core, COD and store connections (the product people pay for) · about 15–17 weeks
+### Phase 1 — Delivery core and COD (the product people pay for) · about 12–14 weeks
 
-**Included:** ACC-01–03, 05–07, 09 · NET-01–09 · MER-01–06 · ORD-01–09 · PRC-01–05, 08, 09 · PKP-01–03, 05, 06 · HUB-01, 03, 06 · DSP-01–05, 08 · DRV-01, 03–05, 07, 09–14, 19 (Arabic/English) · TRK-01, 04 (SMS) · COD-01–03, 07, 08, 11 · RET-01–04 · FLT-01, 02 (basic) · RPT-01, 02, 03 (COD), 07 (export) · SUP-02, 03 · INT-03, 04 (order import and status push-back), 07, 09, 10 (subscription) · PLT-01–04, 06
+**Included:** ACC-01–03, 05–07, 09 · NET-01–09 · MER-01–06 · ORD-01–08 · PRC-01–05, 08, 09 · PKP-01–03, 05, 06 · HUB-01, 03, 06 · DSP-01–05, 08 · DRV-01, 03–05, 07, 09–14, 19 (Arabic/English) · TRK-01, 04 (SMS) · COD-01–03, 07, 08, 11 · RET-01–04 · FLT-01, 02 (basic) · RPT-01, 02, 03 (COD), 07 (export) · SUP-02, 03 · INT-07, 09, 10 (subscription) · PLT-01–04, 06
 
-**A tenant can:** sign up, set up hubs/zones/lines/prices, onboard merchants, receive shipments singly, by Excel, or automatically from merchants' Salla and Zid stores, print labels, pick up, sort, dispatch by line, deliver with proof, handle failures and returns, collect COD, reconcile drivers' cash, settle merchants, and see operational and COD reports. Works for both Mode A and Mode B.
+**A tenant can:** sign up, set up hubs/zones/lines/prices, onboard merchants, receive shipments singly or by Excel, print labels, pick up, sort, dispatch by line, deliver with proof, handle failures and returns, collect COD, reconcile drivers' cash, settle merchants, and see operational and COD reports. Works for both Mode A and Mode B.
 
 **Done when:** the pilot customer runs one full week of real deliveries with the COD reconciliation report balancing to zero unexplained difference.
 
-### Phase 2 — Control, communication and compliance · about 8–10 weeks
+### Phase 2 — Store connections, control, communication and compliance · about 10–12 weeks
+
+**First in this phase:** Salla and Zid connections (ORD-09, INT-03, INT-04) — order import and status push-back — as soon as the partner accounts exist.
 
 Roles editor, branding and custom domain; public API and webhooks; WhatsApp and email; live tracking, consignee self-service, PIN, ratings; live map; bagging and hub-to-hub transfers; weighing; exception desk; surcharges, discounts, plan versions, driver pay; invoices and Saudi e-invoicing; deposits, disputes, claims, driver payouts, finance dashboard; reverse pickups and exchanges; partial delivery; tickets; driver performance; scheduled reports; hub app.
 
@@ -665,11 +667,11 @@ Slotting suggestions, auto-dispatch, forecasting and refusal-risk scoring, repor
 | # | Question | Why it matters |
 |---|---|---|
 | 1 | **Product name and domain?** | Branding, app store listings, email sender |
-| 2 | **Pilot customer (you have one):** is it a delivery company (Mode A) or a merchant with its own fleet (Mode B)? Roughly how many drivers, hubs and shipments a day? Which store platform do its merchants use? | Sets which mode is polished first and what the first test week looks like |
+| 2 | **Pilot customer (a delivery company):** roughly how many drivers, hubs and shipments a day? | Sizes the first test week |
 | 3 | **Team and budget:** will I be building this with you alone in this repository, or is there a development team? | Decides how the work is sliced and how fast phases can run |
 | 4 | **Hosting account:** do you already use a cloud provider? | Data residency in Saudi Arabia narrows the choice |
 | 5 | **Subscription pricing** for Masar (plans and amounts)? | Needed for PLT-02; can be placeholder values at first |
-| 6 | **Salla and Zid partner accounts:** publishing a connector requires a developer/partner account with each platform, in your company's name | I cannot register these; approval can take time, so it should start early |
+| 6 | **Salla and Zid partner accounts:** publishing a connector requires a developer/partner account with each platform, in your company's name | I cannot register these. Not ready as of 2026-12-03, so the connectors moved to phase 2; applying early avoids delaying them further |
 | 7 | **Legal/compliance advisor** for e-invoicing and data protection? | I have specified these at a functional level only; the exact rules must be confirmed by a qualified person |
 
 ### Risks
